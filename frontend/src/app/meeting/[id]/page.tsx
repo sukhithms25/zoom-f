@@ -46,12 +46,16 @@ export default function MeetingPage() {
     }, [id]);
 
     if (loading) {
-        return <p className="p-10">Loading...</p>;
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a] text-gray-400">
+                Loading meeting...
+            </div>
+        );
     }
 
     if (error) {
         return (
-            <div className="p-10 text-red-500">
+            <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a] text-red-500">
                 Failed to load meeting data.
             </div>
         );
@@ -74,41 +78,37 @@ export default function MeetingPage() {
     }
 
     return (
-        <div className="min-h-screen p-10 space-y-8 bg-[#0a0a0a] text-white">
+        <div className="min-h-screen p-10 space-y-10 bg-[#0a0a0a] text-white">
             <h1 className="text-3xl font-bold">Meeting Details</h1>
 
             {parsed && (
                 <>
+                    {/* Summary */}
                     <div>
-                        <h2 className="text-xl font-semibold mb-2">Summary</h2>
-                        <div className="bg-gray-900 border border-gray-800 p-4 rounded text-gray-300">
+                        <h2 className="text-xl font-semibold mb-3">Summary</h2>
+                        <div className="bg-gray-900 border border-gray-800 p-5 rounded-lg text-gray-300 leading-relaxed">
                             {parsed.summary}
                         </div>
                     </div>
 
-                    <div>
-                        <h2 className="text-xl font-semibold mb-2">Key Points</h2>
-                        <ul className="list-disc pl-6 space-y-2 text-gray-300 bg-gray-900 border border-gray-800 p-4 rounded">
-                            {parsed.key_points?.map((point: string, i: number) => (
-                                <li key={i}>{point}</li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h2 className="text-xl font-semibold mb-2">Action Items</h2>
-                        <ul className="list-disc pl-6 space-y-2 text-gray-300 bg-gray-900 border border-gray-800 p-4 rounded">
-                            {parsed.action_items?.map((item: string, i: number) => (
-                                <li key={i}>{item}</li>
-                            ))}
-                        </ul>
-                    </div>
+                    {/* Key Points */}
+                    {parsed.key_points?.length > 0 && (
+                        <div>
+                            <h2 className="text-xl font-semibold mb-3">Key Points</h2>
+                            <ul className="list-disc pl-6 space-y-2 text-gray-300 bg-gray-900 border border-gray-800 p-5 rounded-lg">
+                                {parsed.key_points.map((point: string, i: number) => (
+                                    <li key={i}>{point}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                 </>
             )}
 
+            {/* Raw Transcript */}
             <div>
-                <h2 className="text-xl font-semibold mb-2">Raw Transcript</h2>
-                <div className="bg-gray-900 border border-gray-800 p-4 rounded whitespace-pre-wrap text-gray-300 text-sm">
+                <h2 className="text-xl font-semibold mb-3">Raw Transcript</h2>
+                <div className="bg-gray-900 border border-gray-800 p-5 rounded-lg whitespace-pre-wrap text-gray-300 text-sm leading-relaxed">
                     {meeting?.transcript}
                 </div>
             </div>

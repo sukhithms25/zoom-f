@@ -21,12 +21,27 @@ export default function UploadPage() {
             body: formData,
         });
 
-        const data = await res.json();
+        const data = (await res.json()) as Record<string, any>;
         setResponse(data);
-        setLoading(false);
-
-        if (data.success || Object.keys(data).length > 0) {
-            router.push("/dashboard");
+        if (data.success && data.key) {
+            // Poll the backend until the queue has processed the transcript
+            const pollInterval = setInterval(async () => {
+                try {
+                    const checkRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/transcripts`, { cache: "no-store" });
+                    if (checkRes.ok) {
+                        const list = await checkRes.json() as any[];
+                        const found = list.find(t => t.r2_key === data.key);
+                        if (found) {
+                            clearInterval(pollInterval);
+                            router.push(`/meeting/${found.id}`);
+                        }
+                    }
+                } catch (e) {
+                    console.error("Polling error", e);
+                }
+            }, 3000);
+        } else {
+            setLoading(false);
         }
     };
 
